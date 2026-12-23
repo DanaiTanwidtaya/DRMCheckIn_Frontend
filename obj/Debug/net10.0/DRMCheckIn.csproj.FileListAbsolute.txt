@@ -97,3 +97,4 @@ C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\refint\DRMCheckIn.
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\DRMCheckIn.pdb
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\DRMCheckIn.genruntimeconfig.cache
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\ref\DRMCheckIn.dll
+C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\DRMCheckIn.sourcelink.json

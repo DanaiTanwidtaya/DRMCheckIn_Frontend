@@ -80,6 +80,8 @@ var isCheckCert = string.Equals(
     "true",
     StringComparison.OrdinalIgnoreCase);
 
+var pfxPath = Environment.GetEnvironmentVariable("PATH_CERT");
+
 var httpClientBuilder = builder.Services
     .AddHttpClient("DRMApi", client =>
     {
@@ -211,6 +213,137 @@ var httpClientBuilder = builder.Services
 
             handler.SslOptions.RemoteCertificateValidationCallback =
                 (sender, cert, chain, errors) => true;
+        }
+        else if (!string.IsNullOrWhiteSpace(pfxPath))
+        {
+
+            var trustedCerts = new System.Security.Cryptography
+                .X509Certificates.X509Certificate2Collection();
+            var pfxLoaded = false;
+
+            {
+                // path แบบ relative อ้างอิงจาก ContentRoot (โฟลเดอร์ Frontend / Docker /app)
+                var fullPfxPath = Path.GetFullPath(
+                    pfxPath, builder.Environment.ContentRootPath);
+
+                var passCert = Environment.GetEnvironmentVariable("PASS_CERT");
+
+                try
+                {
+                    // EphemeralKeySet: ไม่เก็บ private key ลงดิสก์
+                    var pfxCerts = System.Security.Cryptography
+                        .X509Certificates.X509CertificateLoader
+                        .LoadPkcs12CollectionFromFile(
+                            fullPfxPath,
+                            // PASS_CERT ว่าง/ไม่ตั้ง = เปิดแบบไม่ใส่รหัส
+                            string.IsNullOrWhiteSpace(passCert)
+                                ? null : passCert,
+                            System.Security.Cryptography.X509Certificates
+                                .X509KeyStorageFlags.EphemeralKeySet);
+
+                    // เก็บเฉพาะ public cert (ไม่ถือ private key)
+                    foreach (var pfxCert in pfxCerts)
+                    {
+                        trustedCerts.Add(
+                            System.Security.Cryptography.X509Certificates
+                                .X509CertificateLoader
+                                .LoadCertificate(pfxCert.RawData));
+                        pfxCert.Dispose();
+                    }
+
+                    pfxLoaded = trustedCerts.Count > 0;
+
+                    connLogger.LogInformation(
+                        "[CERT] Loaded {Count} cert(s) from PATH_CERT: {Path}",
+                        pfxCerts.Count, fullPfxPath);
+                }
+                catch (Exception exPfx)
+                {
+                    pfxLoaded = false;
+                    // ห้าม log PASS_CERT
+                    connLogger.LogWarning(
+                        "[CERT] Cannot load PATH_CERT {Path}: {Err}",
+                        fullPfxPath, exPfx.GetType().Name);
+                }
+            }
+
+            handler.SslOptions.RemoteCertificateValidationCallback =
+                (sender, cert, chain, errors) =>
+                {
+                    // โหลด PATH_CERT ไม่ได้ = ปฏิเสธทุกการเชื่อมต่อ (fail closed)
+                    if (!pfxLoaded || cert == null)
+                    {
+                        return false;
+                    }
+
+                    // ยกเว้นได้เฉพาะชื่อโฮสต์ไม่ตรง (SAN ไม่มี IP) และ chain error
+                    // ที่ตรวจต่อด้วย CustomRootTrust; error อื่นปฏิเสธ
+                    var allowedErrors =
+                        System.Net.Security.SslPolicyErrors
+                            .RemoteCertificateNameMismatch
+                        | System.Net.Security.SslPolicyErrors
+                            .RemoteCertificateChainErrors;
+                    if ((errors & ~allowedErrors) != 0)
+                    {
+                        return false;
+                    }
+
+                    using var leaf =
+                        new System.Security.Cryptography.X509Certificates
+                            .X509Certificate2(cert);
+
+                    // pinning: leaf ต้องตรงกับ cert ใบใดใบหนึ่งใน pfx (SHA-256)
+                    var leafHash = leaf.GetCertHashString(
+                        System.Security.Cryptography.HashAlgorithmName.SHA256);
+                    var pinned = false;
+                    foreach (var t in trustedCerts)
+                    {
+                        if (string.Equals(
+                                t.GetCertHashString(
+                                    System.Security.Cryptography
+                                        .HashAlgorithmName.SHA256),
+                                leafHash,
+                                StringComparison.OrdinalIgnoreCase))
+                        {
+                            pinned = true;
+                            break;
+                        }
+                    }
+                    if (!pinned)
+                    {
+                        return false;
+                    }
+
+                    var nowUtc = DateTime.UtcNow;
+                    if (nowUtc < leaf.NotBefore.ToUniversalTime()
+                        || nowUtc > leaf.NotAfter.ToUniversalTime())
+                    {
+                        return false;
+                    }
+
+                    if ((errors & System.Net.Security.SslPolicyErrors
+                            .RemoteCertificateChainErrors) == 0)
+                    {
+                        // chain ผ่านแล้ว (เหลือแค่ชื่อไม่ตรงหรือไม่มี error)
+                        return true;
+                    }
+
+                    using var customChain =
+                        new System.Security.Cryptography.X509Certificates
+                            .X509Chain();
+                    customChain.ChainPolicy.TrustMode =
+                        System.Security.Cryptography.X509Certificates
+                            .X509ChainTrustMode.CustomRootTrust;
+                    customChain.ChainPolicy.CustomTrustStore
+                        .AddRange(trustedCerts);
+                    customChain.ChainPolicy.RevocationMode =
+                        System.Security.Cryptography.X509Certificates
+                            .X509RevocationMode.NoCheck;
+
+                    return customChain.Build(
+                        new System.Security.Cryptography.X509Certificates
+                            .X509Certificate2(cert));
+                };
         }
 
         return handler;
