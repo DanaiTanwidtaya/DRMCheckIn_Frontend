@@ -1,0 +1,90 @@
+﻿@{
+    ViewData["Title"] = "Check-In";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/index.css" asp-append-version="true" />
+}
+<div class="body checkin">
+    <section class="ci-card">
+        <header class="ci-card-header">Check-in ลงพื้นที่</header>
+
+        <div class="ci-card-body">
+            <div class="ci-info">
+                <div id="ciDate" class="ci-info-date"></div>
+            </div>
+
+            <div class="ci-info">
+                <div class="plan-datetime">วันที่และเวลาของ Plan : <span id="planDatetime"></span></div>
+                <div class="plan-activity">Activity : <span id="planActivity"></span></div>
+                <div class="plan-dealer">Dealer : <span id="planDealer"></span></div>
+            </div>
+
+            <div class="ci-slots">
+                <div class="ci-slot" data-slot="selfie">
+                    <div class="ci-slot-title">รูปเซลฟี่</div>
+                    <div class="ci-slot-preview d-none"><img alt="รูปเซลฟี่" /></div>
+                    <button type="button" class="ci-btn-shot">ถ่ายรูป</button>
+                </div>
+
+                <div class="ci-slot" data-slot="tent">
+                    <div class="ci-slot-title">รูปเต็นท์</div>
+                    <div class="ci-slot-preview d-none"><img alt="รูปเต็นท์" /></div>
+                    <button type="button" class="ci-btn-shot">ถ่ายรูป</button>
+                </div>
+
+                <div class="ci-slot ci-slot-wide" id="otherSlot">
+                    <div class="ci-slot-title">รูปอื่นๆ <small>(ไม่บังคับ)</small></div>
+                    <div id="otherList" class="ci-other-list"></div>
+                    <button type="button" id="btnAddOther" class="ci-btn-shot">ถ่ายรูป</button>
+                </div>
+            </div>
+
+            <div class="ci-info" id="ciRecord">
+                <div id="recDate" class="ci-info-date">ยังไม่ได้ Check-in</div>
+                <div class="ci-info-time">พิกัด: <span id="recCoord">-</span></div>
+                <div class="ci-info-time">เวลา: <span id="recTime">-</span></div>
+            </div>
+
+            <div id="alertBox" class="alert alert-warning d-none" role="alert"></div>
+            <div id="result" class="alert alert-success d-none">
+                <i class="bi bi-check-circle"></i> เช็คอินสำเร็จ เวลา: <strong id="resTime"></strong>
+            </div>
+        </div>
+
+        <footer class="ci-card-footer">
+            <span id="ciHint" class="ci-hint">ถ่ายภาพให้ครบทั้ง 2 รูป</span>
+            <button type="button" id="btnCheckIn" class="ci-btn-save">Check-in</button>
+        </footer>
+    </section>
+</div>
+<div id="camOverlay" class="cam-overlay d-none" role="dialog" aria-modal="true" aria-label="ถ่ายรูป">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <div id="camMsg" class="cam-msg d-none"></div>
+    <div class="cam-actions">
+        <button type="button" id="camCancel" class="ci-btn-shot">ยกเลิก</button>
+        <button type="button" id="camShoot" class="ci-btn-save">ถ่ายรูป</button>
+    </div>
+</div>
+<canvas id="camCanvas" hidden></canvas>
+<div id="loadingOverlay" class="ci-loading d-none" role="alert" aria-live="assertive" aria-busy="true">
+    <div class="ci-loading-box">
+        <div class="ci-loading-spinner" aria-hidden="true"></div>
+        <div id="loadingText" class="ci-loading-text">กำลังโหลด...</div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // เมื่อถึงเวลาสิ้นสุด ให้โหลดหน้าใหม่เพื่อให้เซิร์ฟเวอร์ตรวจเวลาและบังคับออก
+        (function () {
+            var parts = '@ViewBag.EndTime'.split(':');
+            var now = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Bangkok' }));
+            var end = new Date(now);
+            end.setHours(+parts[0], +parts[1], 1, 0);
+            var ms = end - now;
+            if (ms > 0) setTimeout(function () { location.reload(); }, Math.min(ms, 2147483647));
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="~/js/index.js" asp-append-version="true"></script>
+}

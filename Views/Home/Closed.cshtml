@@ -1,0 +1,39 @@
+﻿@{
+    // ViewBag.Reason: "early" = ยังไม่ถึง StartTime, "notoken" = ไม่พบ token, "expired" = ลิงก์หมดอายุ, อื่น ๆ = เลย EndTime
+    var reason = ViewBag.Reason as string;
+    var isEarly = reason == "early";
+    var isNoToken = reason == "notoken";
+    var isExpired = reason == "expired";
+    var isAuth = isNoToken || isExpired;
+    var title = isExpired ? "ลิงก์หมดอายุ" : isNoToken ? "ไม่พบ token" : isEarly ? "ยังไม่ถึงเวลา Check-In" : "หมดเวลา Check-In";
+    var icon = isEarly ? "info" : "warning";
+    var message = isAuth
+        ? ""
+        : $"เปิดให้ Check-In เวลา {ViewBag.StartTime} - {ViewBag.EndTime} น. (เวลาไทย)";
+    var html = isAuth
+        ? ""
+        : $"เปิดให้ Check-In เวลา <b>{ViewBag.StartTime} - {ViewBag.EndTime} น.</b><br>(เวลาไทย)";
+}
+<div class="text-center py-5">
+    <h4 class="@(isEarly ? "text-primary" : "text-danger")">@title</h4>
+    <p class="text-muted">@message</p>
+</div>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // บังคับออกจากเว็บ
+        function leave() {
+            window.close();
+            window.location.replace('about:blank');
+        }
+        Swal.fire({
+            icon: '@icon',
+            title: '@title',
+            html: '@Html.Raw(html)',
+            confirmButtonText: 'ตกลง',
+            confirmButtonColor: '#0d6efd',
+            allowOutsideClick: false,
+            allowEscapeKey: false
+        }).then(leave);
+    </script>
+}

@@ -1,0 +1,566 @@
+html {
+    font-size: 14px;
+}
+
+@media (min-width: 768px) {
+    html {
+        font-size: 16px;
+    }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+    position: relative;
+    min-height: 100%;
+}
+
+body {
+    margin-bottom: 60px;
+    background-color: #71bcf9;
+    font-family: 'Prompt', sans-serif;
+}
+
+    body.crm-body {
+        margin-bottom: 0;
+        height: 100vh;
+        overflow: hidden;
+    }
+
+.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* Dashboard Filter Bar Helper Styles */
+.filter-date-range {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: 100%;
+}
+
+    .filter-date-range input[type="date"],
+    .filter-date-range input[type="text"],
+    .filter-date-range .form-control {
+        min-width: 0;
+        flex: 1 1 0%;
+        padding-left: 6px;
+        padding-right: 6px;
+    }
+
+/* Flatpickr Styling */
+.flatpickr-calendar {
+    font-family: 'Prompt', 'Kanit', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    border-radius: 12px !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12) !important;
+    border: 1px solid #e2e8f0 !important;
+    padding: 4px;
+}
+
+.flatpickr-day.selected,
+.flatpickr-day.startRange,
+.flatpickr-day.endRange {
+    background: #1e5dd1 !important;
+    border-color: #1e5dd1 !important;
+}
+
+.flatpickr-day.today {
+    border-color: #1e5dd1 !important;
+}
+
+.flatpickr-day:hover {
+    background: #eff6ff !important;
+}
+
+.flatpickr-input[readonly] {
+    background-color: #ffffff !important;
+    cursor: pointer;
+}
+
+    .flatpickr-input[readonly]:disabled,
+    .flatpickr-input:disabled,
+    .flatpickr-input[disabled] {
+        background-color: var(--bs-secondary-bg, #e9ecef) !important;
+        cursor: not-allowed !important;
+        opacity: 1 !important;
+    }
+
+.flatpickr-current-month .flatpickr-monthDropdown-months {
+    font-family: 'Prompt', 'Kanit', sans-serif !important;
+    font-weight: 500 !important;
+}
+
+
+/* Loading Overlay Style */
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(15, 23, 42, 0.6); /* Modern dark background with opacity */
+    backdrop-filter: blur(8px); /* Modern blur effect */
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 99999; /* Higher than Bootstrap modal backdrop */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+    .loading-overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+    }
+
+.swal2-container {
+    z-index: 1000000 !important;
+}
+
+.loading-card {
+    background: white;
+    padding: 2.5rem;
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+    transform: scale(0.9);
+    transition: transform 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.loading-overlay.show .loading-card {
+    transform: scale(1);
+}
+
+.loading-spinner {
+    width: 3.5rem;
+    height: 3.5rem;
+    border-width: 0.25em;
+    margin-bottom: 1.5rem;
+}
+
+/* Header Sticky State */
+.crm-header {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: #ffffff;
+}
+
+/* Sidebar Sticky & Scroll State */
+.sidebar,
+#crmSidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    max-height: 100vh;
+    z-index: 1020;
+}
+
+.sidebar-nav {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+    .sidebar-nav::-webkit-scrollbar {
+        width: 4px;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .sidebar-nav::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 4px;
+    }
+
+        .sidebar-nav::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+/* Sidebar Collapsed State */
+#crmSidebar.collapsed {
+    width: 70px !important;
+}
+
+    #crmSidebar.collapsed .sidebar-text,
+    #crmSidebar.collapsed .bi-chevron-down,
+    #crmSidebar.collapsed .sidebar-chevron,
+    #crmSidebar.collapsed .sidebar-submenu {
+        display: none !important;
+    }
+
+    #crmSidebar.collapsed .nav-link,
+    #crmSidebar.collapsed .sidebar-parent-toggle {
+        justify-content: center !important;
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+        text-align: center;
+    }
+
+        #crmSidebar.collapsed .sidebar-parent-toggle > div,
+        #crmSidebar.collapsed .nav-link > div {
+            justify-content: center !important;
+            width: 100% !important;
+            margin: 0 !important;
+        }
+
+        #crmSidebar.collapsed .nav-link .bi,
+        #crmSidebar.collapsed .sidebar-parent-toggle .bi {
+            margin-right: 0 !important;
+            margin-left: 0 !important;
+        }
+
+    #crmSidebar.collapsed .d-flex.align-items-center.gap-3 {
+        gap: 0 !important;
+    }
+
+    #crmSidebar.collapsed #hideSidebarBtn {
+        justify-content: center;
+        width: 100%;
+        margin-left: 0 !important;
+    }
+
+/* Sidebar Active State */
+.sidebar-nav .nav-link.active-menu {
+    background-color: #f4f7fc !important;
+    font-weight: 500;
+    position: relative;
+}
+
+    .sidebar-nav .nav-link.active-menu::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background-color: var(--bs-primary);
+        border-radius: 0 4px 4px 0;
+    }
+
+/* Sidebar Parent Toggle & Submenu */
+.sidebar-parent-toggle {
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+}
+
+    .sidebar-parent-toggle:hover {
+        background-color: #f4f7fc !important;
+        color: var(--bs-primary, #0d6efd) !important;
+    }
+
+.sidebar-chevron {
+    transition: transform 0.25s ease-in-out;
+}
+
+.sidebar-parent-toggle[aria-expanded="true"] .sidebar-chevron {
+    transform: rotate(180deg);
+}
+
+.sidebar-submenu {
+    border-left: 2px solid #e2e8f0;
+    margin-left: 1.25rem;
+    padding-left: 0.5rem;
+}
+
+    .sidebar-submenu .nav-link {
+        font-size: 0.875rem;
+        color: #64748b;
+        padding: 0.35rem 0.75rem !important;
+        transition: all 0.15s ease-in-out;
+    }
+
+        .sidebar-submenu .nav-link:hover {
+            color: var(--bs-primary, #0d6efd) !important;
+            background-color: #f1f5f9 !important;
+        }
+
+        .sidebar-submenu .nav-link.active-menu {
+            color: var(--bs-primary, #0d6efd) !important;
+            background-color: #eff6ff !important;
+            font-weight: 600;
+        }
+
+            .sidebar-submenu .nav-link.active-menu::before {
+                left: -0.5rem;
+                width: 3px;
+            }
+
+
+
+
+/* Sticky Table Headers for DataTables and HTML Tables */
+.table thead th,
+.table thead td,
+table.dataTable thead th,
+table.dataTable thead td,
+table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    background-color: #ffffff;
+    background-clip: padding-box;
+    box-shadow: inset 0 -1px 0 #e2e8f0;
+}
+
+.table-light thead th,
+.table thead.table-light th,
+table.table-light thead th {
+    background-color: #f8f9fa;
+    box-shadow: inset 0 -1px 0 #dee2e6;
+}
+
+.table-dark thead th,
+.table thead.table-dark th,
+table.table-dark thead th {
+    background-color: #212529;
+    color: #ffffff;
+    box-shadow: inset 0 -1px 0 #373b3e;
+}
+
+/* DataTables length menu horizontal alignment */
+.dataTables_length label {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 0.5rem !important;
+    margin-bottom: 0 !important;
+    white-space: nowrap !important;
+}
+
+.dataTables_length select {
+    width: auto !important;
+    display: inline-block !important;
+}
+
+/* Global Popover styling for dynamic width and clean presentation */
+.popover {
+    max-width: min(480px, 90vw) !important;
+    border-radius: 0.75rem !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05) !important;
+}
+
+.popover-header {
+    background-color: #f8fafc !important;
+    color: #1e293b !important;
+    font-weight: 600 !important;
+    font-size: 0.95rem !important;
+    padding: 0.75rem 1rem !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-top-left-radius: calc(0.75rem - 1px) !important;
+    border-top-right-radius: calc(0.75rem - 1px) !important;
+}
+
+.popover-body {
+    padding: 0.9rem 1.1rem !important;
+    font-size: 0.875rem !important;
+    line-height: 1.6 !important;
+    color: #334155 !important;
+}
+
+.popover-consent-content p {
+    text-align: justify;
+}
+
+
+/* ==========================================================================
+   _Layout.cshtml extracted styles
+   (moved from inline <style> block and inline style="" attributes)
+   ========================================================================== */
+
+/* Notification bell ring animation */
+@keyframes bell-ring {
+    0% {
+        transform: rotate(-15deg);
+    }
+
+    50% {
+        transform: rotate(15deg);
+    }
+
+    100% {
+        transform: rotate(-15deg);
+    }
+}
+
+.hover-ring {
+    transform-origin: top center;
+}
+
+    .hover-ring:hover {
+        animation: bell-ring 1.2s ease-in-out infinite;
+    }
+
+.notification-group [data-bs-toggle="collapse"] .bi-chevron-down {
+    transition: transform 0.2s ease-in-out;
+}
+
+.notification-group [data-bs-toggle="collapse"][aria-expanded="true"] .bi-chevron-down {
+    transform: rotate(180deg);
+}
+
+/* App shell layout */
+.crm-shell {
+    height: 100vh;
+    overflow: hidden;
+}
+
+.crm-sidebar {
+    width: 260px;
+    transition: all 0.3s;
+}
+
+.crm-sidebar-title {
+    color: var(--bs-primary, #0d6efd);
+}
+
+.crm-hide-sidebar-btn {
+    font-size: 14px;
+}
+
+.crm-main {
+    min-width: 0;
+    min-height: 0;
+    background-color: #f8fafc;
+}
+
+.crm-content-wrapper {
+    min-height: 0;
+}
+
+/* Header welcome text */
+.crm-welcome-text {
+    font-size: 0.85rem;
+}
+
+/* Notification bell + badge */
+.crm-bell {
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+}
+
+.crm-notification-badge {
+    top: 2px;
+    right: 0px;
+    font-size: 0.6rem;
+    padding: 0.25em 0.4em;
+}
+
+/* Shared dropdown panel (notifications / role switcher) */
+.crm-dropdown-panel {
+    width: 320px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.crm-dropdown-panel-wide {
+    width: 300px;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-top: 10px;
+}
+
+.crm-panel-header {
+    background: linear-gradient(135deg, var(--bs-primary, #0d6efd) 0%, #3b82f6 100%);
+}
+
+.crm-notification-list {
+    min-height: 180px;
+    max-height: 350px;
+}
+
+.crm-dropdown-footer {
+    background-color: #f8fafc;
+}
+
+.crm-role-list {
+    max-height: 320px;
+}
+
+/* Modals */
+.crm-modal-content {
+    border-radius: 12px;
+    max-height: 85vh;
+}
+
+.crm-modal-header {
+    background: linear-gradient(135deg, var(--bs-primary, #0d6efd) 0%, #3b82f6 100%);
+    border-radius: 12px 12px 0 0;
+}
+
+.crm-modal-body-light {
+    background-color: #f8fafc;
+    overflow: hidden;
+}
+
+.crm-modal-grid {
+    min-height: 480px;
+    max-height: 72vh;
+}
+
+.crm-modal-list-pane {
+    max-height: 72vh;
+    background-color: #f8fafc;
+}
+
+.crm-modal-detail-pane {
+    max-height: 72vh;
+}
+
+.crm-modal-footer {
+    border-radius: 0 0 12px 12px;
+}
+
+/* Notification detail modal */
+.crm-modal-content-plain {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.crm-modal-header-plain {
+    background: linear-gradient(135deg, var(--bs-primary, #0d6efd) 0%, #3b82f6 100%);
+}
+
+.crm-modal-body-scroll {
+    max-height: 70vh;
+    overflow-y: auto;
+}
+
+/* Sticky footer: always at the bottom of the viewport */
+html {
+    height: 100%;
+}
+
+.crm-body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.crm-body > .container {
+    flex: 1 0 auto;
+}
+
+.crm-footer {
+    flex-shrink: 0;
+    margin-top: auto;
+    position: sticky;
+    bottom: 0;
+    z-index: 1030;
+}

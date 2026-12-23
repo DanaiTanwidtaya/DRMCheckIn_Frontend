@@ -1,0 +1,37 @@
+﻿{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+
+    "https": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "https://localhost:5052",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "appVersion": "1.0.0",
+        "StartTime": "07.00",
+        "EndTime": "17.00",
+        "ApiBearerToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiJhZG1pbiIsInVzZXJuYW1lIjoiYWRtaW4iLCJpYXQiOjE3ODI5NjQ3OTMsImV4cCI6MTgxNDUwMDc5M30.z-ptiYjqMog8NIHjpX4yD4lbkaVFCs6RD_w2axiq5lE",
+        "APIDomain": "https://localhost:7104",
+        "isCheckCert": "false",
+        "isLogOn": "false"
+      }
+    },
+    "http": {
+      "commandName": "Project",
+      "dotnetRunMessages": true,
+      "launchBrowser": true,
+      "applicationUrl": "http://localhost:5052",
+      "environmentVariables": {
+        "ASPNETCORE_ENVIRONMENT": "Development",
+        "appVersion": "1.0.0",
+        "StartTime": "07.00",
+        "EndTime": "17.00",
+        "APIDomain": "https://localhost:7104"
+      }
+    }
+
+
+  }
+}
