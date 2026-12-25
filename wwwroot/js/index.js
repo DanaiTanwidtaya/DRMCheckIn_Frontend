@@ -103,12 +103,19 @@
     }
     function hideAlert() { alertBox.classList.add('d-none'); }
 
-    // วันที่ไทย เช่น "พุธ 2 ธันวาคม 2569"
     function formatThaiDate(date) {
-        var p = new Intl.DateTimeFormat('th-TH-u-ca-buddhist', {
-            timeZone: TIME_ZONE, weekday: 'short', day: 'numeric', month: 'long', year: 'numeric'
-        }).formatToParts(date).reduce(function (o, x) { o[x.type] = x.value; return o; }, {});
-        return p.weekday + ' ' + p.day + ' ' + p.month + ' ' + p.year;
+        const p = new Intl.DateTimeFormat('th-TH-u-ca-buddhist', {
+            timeZone: 'UTC',
+            weekday: 'short',
+            day: 'numeric',
+            month: 'long',
+            year: 'numeric'
+        }).formatToParts(date).reduce(function (o, x) {
+            o[x.type] = x.value;
+            return o;
+        }, {});
+
+        return `${p.weekday} ${p.day} ${p.month} ${p.year}`;
     }
 
     // รูปแบบเวลาไทย: dd/MM/yyyy HH:mm:ss (ปี พ.ศ.)
@@ -141,26 +148,102 @@
     }
 
     // facing: 'user' = กล้องหน้า, 'environment' = กล้องหลัง; onPhoto(dataUrl)
+    // async function takePhoto(facing, onPhoto) {
+    //     hideAlert();
+    //     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    //         showAlert('เบราว์เซอร์นี้ไม่รองรับกล้อง หรือต้องเปิดผ่าน HTTPS');
+    //         return;
+    //     }
+    //     camMsg.classList.add('d-none');
+    //     camShoot.disabled = true;
+    //     overlay.classList.remove('d-none');
+    //     camDone = onPhoto;
+    //     showLoading('กำลังเปิดกล้อง...');
+    //     try {
+    //         camStream = await navigator.mediaDevices.getUserMedia({
+    //             video: { facingMode: { ideal: facing } }, audio: false
+    //         });
+    //         camVideo.srcObject = camStream;
+    //         camShoot.disabled = false;
+    //     } catch (e) {
+    //         stopCamera();
+    //         showAlert('ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้กล้อง');
+    //     } finally {
+    //         hideLoading();
+    //     }
+    // }
+
+
     async function takePhoto(facing, onPhoto) {
         hideAlert();
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            showAlert('เบราว์เซอร์นี้ไม่รองรับกล้อง หรือต้องเปิดผ่าน HTTPS');
+
+        // ตรวจสอบ Secure Context
+        if (!window.isSecureContext) {
+            showAlert(
+                'กรุณาตั้งค่า Insecure Origins ใน Chrome/Edge'
+            );
+            console.error('Not a Secure Context:', location.origin);
             return;
         }
+
+        // ตรวจสอบ Camera API
+        if (!navigator.mediaDevices?.getUserMedia) {
+            showAlert('เบราว์เซอร์ไม่รองรับ Camera API');
+            return;
+        }
+
         camMsg.classList.add('d-none');
         camShoot.disabled = true;
         overlay.classList.remove('d-none');
         camDone = onPhoto;
+
         showLoading('กำลังเปิดกล้อง...');
+
         try {
             camStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { ideal: facing } }, audio: false
+                video: {
+                    facingMode: { ideal: facing }
+                },
+                audio: false
             });
+
             camVideo.srcObject = camStream;
+
+            await camVideo.play();
+
             camShoot.disabled = false;
+
         } catch (e) {
             stopCamera();
-            showAlert('ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตการใช้กล้อง');
+
+            console.error('Camera Error:', e.name, e.message);
+
+            let message = 'ไม่สามารถเปิดกล้องได้';
+
+            switch (e.name) {
+                case 'NotAllowedError':
+                    message = 'ไม่ได้รับอนุญาตให้ใช้กล้อง กรุณาตรวจสอบสิทธิ์ Camera';
+                    break;
+
+                case 'NotFoundError':
+                    message = 'ไม่พบกล้องในอุปกรณ์';
+                    break;
+
+                case 'NotReadableError':
+                    message = 'กล้องกำลังถูกใช้งานโดยโปรแกรมอื่น';
+                    break;
+
+                case 'OverconstrainedError':
+                    message = 'ไม่พบกล้องที่ตรงกับเงื่อนไข';
+                    break;
+
+                case 'SecurityError':
+                    message = 'Browser ไม่อนุญาตให้เข้าถึงกล้อง เนื่องจากข้อจำกัดด้านความปลอดภัย';
+                    break;
+            }
+
+            showAlert(message);
+
         } finally {
             hideLoading();
         }
@@ -206,7 +289,7 @@
     window.addEventListener('beforeunload', stopCamera);
     function makePhoto(src) {
         var now = new Date();
-        return { src: src, time: formatThaiTime(now), timestampUtc: now.toISOString() };
+        return { src: src, time: formatThaiTime(now), timestampUtc: new Date(now.getTime() + (7 * 60 * 60 * 1000)).toISOString().slice(0, 19).replace('T', ' ') };
     }
 
     function updateHint() {
@@ -319,7 +402,7 @@
             var meta = function (p) { return { time: p.time, timestampUtc: p.timestampUtc }; };
             var data = {
                 time: formatThaiTime(now),
-                timestampUtc: now.toISOString(),
+                timestampUtc: new Date(now.getTime() + (7 * 60 * 60 * 1000)).toISOString().slice(0, 19).replace('T', ' '),
                 latitude: pos.coords.latitude,
                 longitude: pos.coords.longitude,
                 accuracy: pos.coords.accuracy,
@@ -413,6 +496,7 @@
         var when = pick(row, 'CheckInDate');
         var whenDate = when ? new Date(when) : null;
         if (whenDate && !isNaN(whenDate)) {
+            whenDate.setHours(whenDate.getHours() - 7);
             document.getElementById('recDate').textContent = formatThaiDate(whenDate);
             document.getElementById('recTime').textContent = formatThaiTime(whenDate);
         } else {
@@ -477,17 +561,23 @@
             showAlert('ไม่พบข้อมูล Plan');
             return;
         }
-        const fmtTime = function (d) {
+
+        function fmtTime(date) {
             return new Intl.DateTimeFormat('th-TH', {
-                timeZone: TIME_ZONE, hour: '2-digit', minute: '2-digit', hour12: false
-            }).format(d);
-        };
+                timeZone: 'UTC',
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            }).format(date);
+        }
+
         canCheckIn = FirstPlanData.IsCanCheckIn === true;
         if (!canCheckIn) {
             btnCheckIn.disabled = true;
             forceLeave('ไม่สามารถ Check-In ได้', '');
             return;
         }
+        console.log("PlanData",FirstPlanData)
         const start = new Date(FirstPlanData.StartDate);
         const end = new Date(FirstPlanData.EndDate);
         document.getElementById('planDatetime').textContent =

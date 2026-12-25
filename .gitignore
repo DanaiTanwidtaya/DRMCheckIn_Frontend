@@ -1,0 +1,30 @@
+# Visual Studio ข้ามไฟล์ชั่วคราวและไฟล์คอมไพล์
+.vs/
+*.user
+*.suo
+*.ntvs*
+*.njsproj
+*.sln.cache
+
+# .NET Core / .NET 8 ข้าม bin และ obj
+**/bin/
+obj/
+out/
+!.gitkeep
+
+# NuGet
+*.nupkg
+project.lock.json
+**/packages/*
+!**/packages/build/
+!**/packages/repositories.config
+
+# ข้ามไฟล์ที่ถูก Generate
+Generated/
+PublishProfiles/
+appsettings.*.json
+
+# ไฟล์ Config ของ IDE
+.idea/
+.vscode/
+

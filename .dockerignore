@@ -3,7 +3,8 @@
 .gitignore
 .vs
 .vscode
-*/bin
-*/obj
-*/appsettings.*.json
-*/appsettings.json
+**/bin
+**/obj
+**/appsettings.*.json
+**/appsettings.json
+**/node_modules

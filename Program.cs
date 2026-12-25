@@ -1,20 +1,20 @@
 ﻿
 using System.Text.Json.Nodes;
-
 using System.Net;
 using System.Net.Http.Headers;
-
 using Microsoft.AspNetCore.HttpOverrides;
-
 using DRMCheckIn.Services;
+using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 
 var builder = WebApplication.CreateBuilder(args);
-
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddHttpContextAccessor();
+
+var pathBase = Environment.GetEnvironmentVariable("PathBase");
 
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
@@ -23,7 +23,7 @@ builder.Services.Configure<ForwardedHeadersOptions>(options =>
         | ForwardedHeaders.XForwardedProto
         | ForwardedHeaders.XForwardedHost;
 
-    options.KnownNetworks.Clear();
+    options.KnownIPNetworks.Clear();
     options.KnownProxies.Clear();
 });
 
@@ -51,36 +51,12 @@ if (string.IsNullOrWhiteSpace(bearerToken))
         "ApiSettings:BearerToken is not configured.");
 }
 
-builder.Services.AddTransient<DRMApiLoggingHandler>();
-
-builder.Services.AddHttpClient(ActivityLogService.HttpClientName, client =>
-    {
-        client.Timeout = TimeSpan.FromSeconds(4);
-    })
-    .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler
-    {
-        PooledConnectionLifetime = TimeSpan.FromMinutes(10),
-        PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2),
-        MaxConnectionsPerServer = 20,
-        ConnectTimeout = TimeSpan.FromSeconds(3),
-        SslOptions =
-        {
-            CertificateRevocationCheckMode =
-                System.Security.Cryptography.X509Certificates
-                    .X509RevocationMode.NoCheck,
-            RemoteCertificateValidationCallback =
-                (sender, cert, chain, errors) => true
-        }
-    });
-
-builder.Services.AddSingleton<ActivityLogService>();
-
 var isCheckCert = string.Equals(
     Environment.GetEnvironmentVariable("isCheckCert"),
     "true",
     StringComparison.OrdinalIgnoreCase);
 
-var pfxPath = Environment.GetEnvironmentVariable("PATH_CERT");
+var pfxPath = Environment.GetEnvironmentVariable("Path_Cert");
 
 var httpClientBuilder = builder.Services
     .AddHttpClient("DRMApi", client =>
@@ -205,6 +181,18 @@ var httpClientBuilder = builder.Services
             }
         };
 
+        var logPfxPath = string.IsNullOrWhiteSpace(pfxPath)
+            ? null
+            : Path.GetFullPath(
+                pfxPath,
+                builder.Environment.ContentRootPath);
+
+        connLogger.LogInformation(
+            "[CERT-CONFIG] IsCheckCert={CheckCert}, HasPfxPath={HasPfxPath}, PfxExists={PfxExists}",
+            isCheckCert,
+            !string.IsNullOrWhiteSpace(pfxPath),
+            logPfxPath != null && File.Exists(logPfxPath));
+            
         if (!isCheckCert)
         {
             handler.SslOptions.CertificateRevocationCheckMode =
@@ -226,7 +214,7 @@ var httpClientBuilder = builder.Services
                 var fullPfxPath = Path.GetFullPath(
                     pfxPath, builder.Environment.ContentRootPath);
 
-                var passCert = Environment.GetEnvironmentVariable("PASS_CERT");
+                var passCert = Environment.GetEnvironmentVariable("Pass_Cert");
 
                 try
                 {
@@ -235,7 +223,7 @@ var httpClientBuilder = builder.Services
                         .X509Certificates.X509CertificateLoader
                         .LoadPkcs12CollectionFromFile(
                             fullPfxPath,
-                            // PASS_CERT ว่าง/ไม่ตั้ง = เปิดแบบไม่ใส่รหัส
+                            // Pass_Cert ว่าง/ไม่ตั้ง = เปิดแบบไม่ใส่รหัส
                             string.IsNullOrWhiteSpace(passCert)
                                 ? null : passCert,
                             System.Security.Cryptography.X509Certificates
@@ -254,15 +242,15 @@ var httpClientBuilder = builder.Services
                     pfxLoaded = trustedCerts.Count > 0;
 
                     connLogger.LogInformation(
-                        "[CERT] Loaded {Count} cert(s) from PATH_CERT: {Path}",
+                        "[CERT] Loaded {Count} cert(s) from Path_Cert: {Path}",
                         pfxCerts.Count, fullPfxPath);
                 }
                 catch (Exception exPfx)
                 {
                     pfxLoaded = false;
-                    // ห้าม log PASS_CERT
+                    // ห้าม log Pass_Cert
                     connLogger.LogWarning(
-                        "[CERT] Cannot load PATH_CERT {Path}: {Err}",
+                        "[CERT] Cannot load Path_Cert {Path}: {Err}",
                         fullPfxPath, exPfx.GetType().Name);
                 }
             }
@@ -270,14 +258,37 @@ var httpClientBuilder = builder.Services
             handler.SslOptions.RemoteCertificateValidationCallback =
                 (sender, cert, chain, errors) =>
                 {
-                    // โหลด PATH_CERT ไม่ได้ = ปฏิเสธทุกการเชื่อมต่อ (fail closed)
+                    connLogger.LogWarning(
+                    "[SSL-DEBUG] Callback invoked. Errors={Errors}, Subject={Subject}",
+                    errors,
+                    cert?.Subject ?? "NULL");
+
+                    if (cert == null)
+                        return false;
+
+                    using var debugCert = new X509Certificate2(cert);
+
+                    var debugHash = debugCert.GetCertHashString(
+                        HashAlgorithmName.SHA256);
+
+                    connLogger.LogWarning(
+                        "[SSL-DEBUG] Server Thumbprint SHA256={Hash}",
+                        debugHash);
+
+                    foreach (var t in trustedCerts)
+                    {
+                        connLogger.LogWarning(
+                            "[SSL-DEBUG] PFX Subject={Subject}, SHA256={Hash}",
+                            t.Subject,
+                            t.GetCertHashString(HashAlgorithmName.SHA256));
+                    }
+
+                    // โหลด Path_Cert ไม่ได้ = ปฏิเสธทุกการเชื่อมต่อ (fail closed)
                     if (!pfxLoaded || cert == null)
                     {
                         return false;
                     }
 
-                    // ยกเว้นได้เฉพาะชื่อโฮสต์ไม่ตรง (SAN ไม่มี IP) และ chain error
-                    // ที่ตรวจต่อด้วย CustomRootTrust; error อื่นปฏิเสธ
                     var allowedErrors =
                         System.Net.Security.SslPolicyErrors
                             .RemoteCertificateNameMismatch
@@ -347,28 +358,129 @@ var httpClientBuilder = builder.Services
         }
 
         return handler;
-    })
-    .AddHttpMessageHandler<DRMApiLoggingHandler>();
+    });
 
 builder.Services.AddScoped<DRMService>();
 
-builder.Services.AddHttpClient("Api", client =>
+var app = builder.Build();
+
+#region ReletivePath
+
+app.UseForwardedHeaders();
+
+#region ตัด script hot-reload / Browser Link
+
+app.Use(async (context, next) =>
 {
-    client.Timeout = TimeSpan.FromSeconds(30);
-}).ConfigurePrimaryHttpMessageHandler(() =>
-{
-    var handler = new SocketsHttpHandler();
-    if (!isCheckCert)
+    string path = context.Request.Path.Value ?? string.Empty;
+
+    bool isDevInjectEndpoint =
+        path.Contains("_vs/browserLink", StringComparison.OrdinalIgnoreCase)
+        || path.Contains("aspnetcore-browser-refresh", StringComparison.OrdinalIgnoreCase)
+        || path.Contains("browserLink", StringComparison.OrdinalIgnoreCase);
+
+    if (isDevInjectEndpoint)
     {
-        handler.SslOptions.CertificateRevocationCheckMode =
-            System.Security.Cryptography.X509Certificates.X509RevocationMode.NoCheck;
-        handler.SslOptions.RemoteCertificateValidationCallback =
-            (sender, cert, chain, errors) => true;
+        context.Response.StatusCode = StatusCodes.Status204NoContent;
+        return;
     }
-    return handler;
+
+    await next();
 });
 
-var app = builder.Build();
+app.Use(async (context, next) =>
+{
+    var originalBody = context.Response.Body;
+
+    using var buffer = new MemoryStream();
+    context.Response.Body = buffer;
+
+    try
+    {
+        await next();
+
+        buffer.Seek(0, SeekOrigin.Begin);
+
+        var contentType = context.Response.ContentType ?? string.Empty;
+
+        if (contentType.Contains("text/html", StringComparison.OrdinalIgnoreCase))
+        {
+            using var reader = new StreamReader(
+                buffer,
+                System.Text.Encoding.UTF8,
+                detectEncodingFromByteOrderMarks: true,
+                leaveOpen: true);
+
+            string html = await reader.ReadToEndAsync();
+
+            string cleaned = System.Text.RegularExpressions.Regex.Replace(
+                html,
+                @"<script[^>]*aspnetcore-browser-refresh[^>]*>.*?</script>",
+                string.Empty,
+                System.Text.RegularExpressions.RegexOptions.Singleline
+                | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            cleaned = System.Text.RegularExpressions.Regex.Replace(
+                cleaned,
+                @"<script[^>]*browserLink[^>]*>.*?</script>",
+                string.Empty,
+                System.Text.RegularExpressions.RegexOptions.Singleline
+                | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            cleaned = System.Text.RegularExpressions.Regex.Replace(
+                cleaned,
+                @"<script[^>]*/_framework/aspnetcore-browser-refresh\.js[^>]*>.*?</script>",
+                string.Empty,
+                System.Text.RegularExpressions.RegexOptions.Singleline
+                | System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+
+            var bytes = System.Text.Encoding.UTF8.GetBytes(cleaned);
+
+            context.Response.Body = originalBody;
+            context.Response.ContentLength = bytes.Length;
+            await context.Response.Body.WriteAsync(bytes);
+        }
+        else
+        {
+            buffer.Seek(0, SeekOrigin.Begin);
+            context.Response.Body = originalBody;
+            await buffer.CopyToAsync(originalBody);
+        }
+    }
+    finally
+    {
+        context.Response.Body = originalBody;
+    }
+});
+
+#endregion
+
+app.Use(async (context, next) =>
+{
+    var forwardedPrefix =
+        context.Request.Headers["X-Forwarded-Prefix"].ToString();
+
+    var effectivePrefix =
+        !string.IsNullOrEmpty(forwardedPrefix)
+            ? forwardedPrefix
+            : pathBase;
+
+    if (!string.IsNullOrEmpty(effectivePrefix))
+    {
+        effectivePrefix = "/" + effectivePrefix.Trim('/');
+        context.Request.PathBase = effectivePrefix;
+
+        if (context.Request.Path.StartsWithSegments(
+                effectivePrefix, out var remainingPath))
+        {
+            context.Request.Path = remainingPath;
+        }
+    }
+
+    await next();
+});
+
+#endregion
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

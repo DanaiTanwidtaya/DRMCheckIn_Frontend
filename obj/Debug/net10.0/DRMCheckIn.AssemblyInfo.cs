@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DRMCheckIn")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+ea4bd823e3e80e94e7c27489f3fd6a94c9f895ba")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+288916951ba49fb8d784d1fa1271371911470845")]
 [assembly: System.Reflection.AssemblyProductAttribute("DRMCheckIn")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DRMCheckIn")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

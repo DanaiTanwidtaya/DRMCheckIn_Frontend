@@ -147,7 +147,7 @@ namespace DRMCheckIn.Controllers
 
             try
             {
-                var client = _httpClientFactory.CreateClient("Api");
+                var client = _httpClientFactory.CreateClient("DRMApi");
                 using var response = await client.SendAsync(request);
                 var body = await response.Content.ReadAsStringAsync();
                 return new ContentResult

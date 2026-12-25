@@ -27,6 +27,15 @@
 
     @{
 
+            var pathBaseValue = Context.Request.PathBase.Value ?? "";
+            var rawPath = Context.Request.Path.Value ?? "/";
+            if (!string.IsNullOrEmpty(pathBaseValue)
+                && rawPath.StartsWith(pathBaseValue, StringComparison.OrdinalIgnoreCase))
+            {
+                rawPath = rawPath.Substring(pathBaseValue.Length);
+            }
+            var currentPath = string.IsNullOrEmpty(rawPath) ? "/" : rawPath;
+
             var appVersion = Environment.GetEnvironmentVariable("appVersion")
                                      ?? Configuration["appVersion"]
                                      ?? "";

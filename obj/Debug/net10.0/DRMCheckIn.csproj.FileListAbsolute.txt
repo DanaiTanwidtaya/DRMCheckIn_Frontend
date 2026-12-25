@@ -24,7 +24,6 @@ C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\scopedcss\projectb
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\compressed\x4inaye7a4-{0}-2dg4087oi9-2dg4087oi9.gz
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\compressed\kz7uefo85b-{0}-4bnk1zaehu-4bnk1zaehu.gz
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\compressed\lxl7zgngtn-{0}-61n19gt1b8-61n19gt1b8.gz
-C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\compressed\q2w3tdm00u-{0}-scwf1j7d5z-scwf1j7d5z.gz
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\compressed\udvlp1w08p-{0}-xtxxf3hu2r-xtxxf3hu2r.gz
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\compressed\tgxz3z5rth-{0}-bqjiyaj88i-bqjiyaj88i.gz
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\compressed\f5vezy6a6j-{0}-c2jlpeoesf-c2jlpeoesf.gz
@@ -98,3 +97,4 @@ C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\DRMCheckIn.pdb
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\DRMCheckIn.genruntimeconfig.cache
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\ref\DRMCheckIn.dll
 C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\DRMCheckIn.sourcelink.json
+C:\Users\100664\Desktop\DRMCheckIn\Frontend\obj\Debug\net10.0\compressed\q2w3tdm00u-{0}-nv2w17hfcp-nv2w17hfcp.gz

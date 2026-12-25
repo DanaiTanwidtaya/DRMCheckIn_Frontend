@@ -16,23 +16,10 @@
         "APIDomain": "https://localhost:7104",
         "isCheckCert": "true",
         "Path_Cert":"../Micro-Cert/microleasing_2026.pfx",
-        "Pass_Cert":"Micro@1234"
+        "Pass_Cert":"Micro@1234",
+        "PathBase":"/DrmCheckIn"
       }
     },
-    "http": {
-      "commandName": "Project",
-      "dotnetRunMessages": true,
-      "launchBrowser": true,
-      "applicationUrl": "http://localhost:5052",
-      "environmentVariables": {
-        "ASPNETCORE_ENVIRONMENT": "Development",
-        "appVersion": "1.0.0",
-        "StartTime": "07.00",
-        "EndTime": "17.00",
-        "APIDomain": "https://localhost:7104"
-      }
-    }
-
 
   }
 }
